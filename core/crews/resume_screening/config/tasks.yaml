@@ -26,9 +26,9 @@ resume_screening_task:
        from the resume. Do not assume or invent qualifications.
 
     7. Recommend exactly one of:
-"proceed" = strong match, invite to interview.
-"hold" = partial match, needs human review.
-"reject" = weak match.
+      "proceed" = strong match, invite to interview.
+      "hold" = partial match, needs human review.
+      "reject" = weak match.
 
     8. Write a short 2-3 sentence summary justifying the score
        and recommendation.
