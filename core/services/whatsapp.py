@@ -44,7 +44,7 @@ class WhatsAppService:
         text = (body or "").strip()
 
         # Empty message or "help" -> show usage.
-        if not text or text.lower() == "menu":
+        if not text or text.lower() in ("menu", "help"):
             return ParsedCommand(action="menu")
 
         # The first word MIGHT be a command. If it is, remove it from the text.
@@ -165,15 +165,15 @@ class WhatsAppService:
     def send(to: str, text: str) -> None:
         """Send a reply back to the user using Twilio's REST API."""
         from twilio.rest import Client
-        print("",text)
         client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
         # Long messages are split into several WhatsApp messages.
         for piece in split_message(text):
-            client.messages.create(
-                from_=settings.TWILIO_WHATSAPP_FROM,
-                to=to,
+            message = client.messages.create(
+                from_=settings.TWILIO_WHATSAPP_FROM,  # must be "whatsapp:+14155238886" style
+                to=to,                                # must be "whatsapp:+..." style
                 body=piece,
             )
+            logger.info("Sent WhatsApp message %s (status=%s)", message.sid, message.status)
 
 
 # ---------------------------------------------------------------------------
@@ -214,3 +214,4 @@ def _format_questions(candidate, job, questions) -> str:
         + block("Behavioral", questions.behavioral_questions) + "\n"
         + block("Follow-up", questions.follow_up_questions)
     )
+
