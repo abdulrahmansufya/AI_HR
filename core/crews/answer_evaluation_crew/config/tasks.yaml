@@ -1,0 +1,63 @@
+
+evaluate_answers_task:
+  description: >
+    Evaluate the candidate's interview answers for the following position.
+
+    Job Title:
+    {job_title}
+
+    Job Description:
+    {job_description}
+
+    Required Skills:
+    {required_skills}
+
+    Resume Screening Report:
+    {screening_report}
+
+    Candidate Questions and Answers:
+    {qa_pairs}
+
+    Evaluation Instructions:
+
+    1. Evaluate every answer independently.
+    2. Give each answer a score from 0 to 10.
+    3. Consider technical accuracy, relevance, clarity, and depth.
+    4. Empty, irrelevant, or very short answers should receive low scores.
+    5. Never invent experience, skills, or qualifications.
+    6. Identify demonstrated strengths and missing or weak skills.
+    7. Consider both technical and behavioral answers.
+    8. Calculate the overall interview_score from 0 to 100.
+    9. Provide a final recommendation using exactly one of:
+       hire, hold, reject.
+    10. Explain the recommendation using evidence from the answers.
+
+    Return valid JSON only. Do not include Markdown or additional text.
+
+    Required JSON structure:
+
+    {{
+      "answers": [
+        {{
+          "order": 1,
+          "score": 8,
+          "comment": "Explanation of the score"
+        }}
+      ],
+      "interview_score": 80,
+      "strengths": [
+        "Demonstrated strength"
+      ],
+      "concerns": [
+        "Identified concern"
+      ],
+      "recommendation": "hire",
+      "summary": "Overall evaluation summary"
+    }}
+
+  expected_output: >
+    A valid JSON object containing individual answer scores,
+    interview_score between 0 and 100, strengths, concerns,
+    recommendation, and summary.
+
+  agent: answer_evaluator

@@ -81,9 +81,9 @@ class PipelineService:
         runs both agents, and writes the two result rows.
         """
         # Imported lazily so crewai isn't imported at Django startup.
-        from core.flows.hr_pipeline.flow import HRPipelineFlow
+        from core.flows.hr_pipeline.flow import HrPipelineFlow
 
-        HRPipelineFlow().kickoff(
+        HrPipelineFlow().kickoff(
             candidate_id=candidate.id,
             job_position_id=job_position.id,
             persist=True,
