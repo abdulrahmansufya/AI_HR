@@ -59,7 +59,9 @@ def send_interview(request):
             whatsapp_sent = True
         except Exception as exc:
             logger.exception("Failed to send interview invitation")
-            warning = f"Interview session created, but WhatsApp delivery failed: {exc}"
+            warning = (
+                f"Interview session created, but WhatsApp delivery failed: {exc}"
+            )
     else:
         warning = (
             "Interview session created, but WhatsApp is not configured."
@@ -118,7 +120,7 @@ def record_interview_answer(request, pk):
 
     return Response(
         {
-            "reply": result["message"],
+            "reply": result["reply"],
             "finished": result["finished"],
             "status": session.status,
             "session": InterviewSessionSerializer(session).data,
@@ -165,7 +167,9 @@ def evaluate_interview(request, pk):
             whatsapp_sent = True
         except Exception as exc:
             logger.exception("Failed to send evaluation to HR")
-            warning = f"Evaluation completed, but WhatsApp delivery failed: {exc}"
+            warning = (
+                f"Evaluation completed, but WhatsApp delivery failed: {exc}"
+            )
     elif session.hr_number:
         warning = (
             "Evaluation completed, but WhatsApp is not configured."

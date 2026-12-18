@@ -1,5 +1,6 @@
 
 import json
+import logging
 
 from crewai.flow import Flow, start
 
@@ -9,6 +10,8 @@ from core.utils import parse_json_output
 
 from .schema import InterviewEvaluationState
 
+
+logger = logging.getLogger(__name__)
 
 VALID_RECOMMENDATIONS = {"hire", "hold", "reject"}
 
@@ -30,7 +33,17 @@ class InterviewEvaluationFlow(Flow[InterviewEvaluationState]):
             )
         )
 
-        self.state.evaluation_output = parse_json_output(result.raw)
+        try:
+            self.state.evaluation_output = parse_json_output(result.raw)
+
+        except json.JSONDecodeError as exc:
+            logger.exception(
+                "Answer Evaluation Crew returned invalid JSON."
+            )
+
+            self.state.evaluation_output = {
+                "error": f"Invalid JSON returned by answer evaluator: {exc}"
+            }
 
         return self.state.evaluation_output
 
@@ -104,6 +117,9 @@ class InterviewEvaluationFlow(Flow[InterviewEvaluationState]):
 
         report = self.state.evaluation_output or {}
 
+        if "error" in report:
+            raise ValueError(report["error"])
+
         interview_score = self._normalize_score(
             report.get("interview_score")
         )
@@ -128,7 +144,6 @@ class InterviewEvaluationFlow(Flow[InterviewEvaluationState]):
             recommendation = "hold"
 
         answers = report.get("answers", [])
-
         strengths = report.get("strengths", [])
         concerns = report.get("concerns", [])
 
@@ -165,7 +180,6 @@ class InterviewEvaluationFlow(Flow[InterviewEvaluationState]):
         if session_id is None:
             raise ValueError("session_id is required.")
 
-        # Load database data before starting the flow.
         data = self._load_inputs_from_db(session_id)
 
         session = data.pop("session")
@@ -177,8 +191,6 @@ class InterviewEvaluationFlow(Flow[InterviewEvaluationState]):
         self.state.screening_report = data["screening_report"]
         self.state.qa_pairs = data["qa_pairs"]
 
-        # Run AI evaluation.
         super().kickoff()
 
-        # Persist results after the flow finishes.
         return self._persist_results(session)
